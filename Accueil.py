@@ -1,139 +1,350 @@
+from html import escape
+
 import streamlit as st
-import os
+
+from data.career_data import (
+    CATEGORIES,
+    COMPETENCIES,
+    EDUCATION,
+    ENGAGEMENTS,
+    EXPERIENCES,
+    LANGUAGES,
+    MODULES_REGISTRY,
+    PROFILE,
+    get_contexts_for_module,
+    get_sibling_modules,
+)
 from modules.ui_theme import apply_theme
 
 # --- 1. CONFIGURATION DE LA PAGE ---
 st.set_page_config(
-    page_title="Portfolio Actuariat & Risques",
-    page_icon="📊",
-    layout="wide"
+    page_title="Nicolas Rivollet — Parcours, Risques & Actuariat",
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-# Application globale de la charte graphique institutionnelle
+# Application globale de la charte graphique (sans barre latérale)
 apply_theme()
 
-# --- 2. DÉFINITION DES PAGES ---
 
-# La page d'accueil pointe vers une fonction interne ou le fichier lui-même
-def show_home():
-    st.title("Portfolio Actuariat & Modélisation")
-    st.subheader("Outils quantitatifs, gestion des risques et cadre prudentiel")
-    
-    st.markdown("""
-    Bienvenue sur ce portail professionnel. Cet espace interactif regroupe des outils de modélisation quantitative, 
-    des simulateurs prudentiels et des tableaux de bord conçus pour illustrer la mise en pratique de compétences avancées en 
-    **actuariat**, **gestion des risques** et **data science**.
-    """)
-    
-    st.markdown("### Domaines d'Expertise")
-    
-    col1, col2, col3 = st.columns(3)
-    
-    with col1:
-        st.markdown("""
-        <div class="exec-card">
-            <div class="exec-card-title">Solvabilité & Réglementation</div>
-            <div class="exec-card-text">
-                Maîtrise approfondie des cadres prudentiels : Solvabilité II (Piliers 1, 2 et 3), modélisation et calcul du SCR (formule standard et chocs), processus ORSA, revue 2020 et normes comptables (IFRS 17, IFRS 9, French GAAP).
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-    with col2:
-        st.markdown("""
-        <div class="exec-card">
-            <div class="exec-card-title">Finance & Gestion Actif-Passif</div>
-            <div class="exec-card-text">
-                Modélisation des taux d'intérêt (Nelson-Siegel, Smith-Wilson), valorisation d'options financières (Black-Scholes), Générateur de Scénarios Économiques (GSE), simulation ALM (fonds en euros) et optimisation de l'allocation d'actifs.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-    with col3:
-        st.markdown("""
-        <div class="exec-card">
-            <div class="exec-card-title">Passif, Data Science & Tech</div>
-            <div class="exec-card-text">
-                Méthodes de provisionnement IARD (Chain-Ladder, IBNR), tables de mortalité stochastiques (Lee-Carter), tarification actuarielle (GLM vs Machine Learning) et gouvernance des risques émergents (DORA, CSRD, Cat Nat).
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+def _render_module_grid(module_keys: list[str], page_objects: dict[str, st.Page], cols: int = 3) -> None:
+    """Affiche une grille de liens directs vers des simulateurs Streamlit."""
+    valid_keys = [key for key in module_keys if key in page_objects and key in MODULES_REGISTRY]
+    if not valid_keys:
+        return
+    for start in range(0, len(valid_keys), cols):
+        row_keys = valid_keys[start : start + cols]
+        columns = st.columns(cols, gap="small")
+        for col, key in zip(columns, row_keys):
+            with col:
+                st.page_link(
+                    page_objects[key],
+                    label=f"{MODULES_REGISTRY[key]['title']}  →",
+                    use_container_width=True,
+                )
 
-    st.markdown("### Environnement Technique")
-    st.markdown("""
-    <div style="margin-top: 0.5rem; margin-bottom: 1.5rem;">
-        <span class="badge-pill">Python 3.11</span>
-        <span class="badge-pill">Streamlit</span>
-        <span class="badge-pill">NumPy & Pandas</span>
-        <span class="badge-pill">SciPy Optimization</span>
-        <span class="badge-pill">Plotly Interactive</span>
-        <span class="badge-pill">Scikit-Learn</span>
-        <span class="badge-pill">ChainLadder</span>
-        <span class="badge-pill">Smith-Wilson Engine</span>
-    </div>
-    """, unsafe_allow_html=True)
 
-    st.markdown("### Contact & Échange")
-    st.markdown("""
-    **Nicolas Rivollet**  
-    Expert en Gestion des Risques & Actuariat  
-    Disponible pour échanger sur des opportunités professionnelles ou des missions de conseil dans les domaines de l'actuariat, de la modélisation financière et du risk management.
-    """)
+def _render_hero() -> None:
+    """Affiche l'en-tête éditorial de la page d'accueil."""
+    name = escape(PROFILE["name"])
+    headline = escape(PROFILE["headline"])
+    summary = escape(PROFILE["summary"])
+    location = escape(PROFILE["location"])
+    linkedin = escape(PROFILE["linkedin"])
+    disclaimer = escape(PROFILE["disclaimer"])
 
-# Note : Pour l'accueil, on passe la fonction show_home au lieu du nom du fichier
-home        = st.Page(show_home, title="Présentation", default=True,  icon="🏠")
-normes      = st.Page("modules/normes_intro.py", title="Panorama des Normes Comptables", icon="📖")
-nelson      = st.Page("modules/courbe_taux.py", title="Modèle Nelson-Siegel", icon="📈")
-s2_piliers  = st.Page("modules/solvabilite2_piliers.py", title="Les 3 Piliers Solvabilité II", icon="🏛️")
-comparat    = st.Page("modules/comparatif_modeles.py", title="Modélisation Courbe de Taux (intro)", icon="📊")
-scr_screen  = st.Page("modules/scr_screener.py", title="SCR Asset Screener", icon="🔍")
-smith       = st.Page("modules/smith_wilson.py", title="Modèle Smith-Wilson", icon="📐")
-reform_s2   = st.Page("modules/reforme_s2.py", title="Réforme Solvabilité II", icon="⚖️")
-archi_s2    = st.Page("modules/s2_architecture.py", title="Architecture Réglementaire", icon="🏢")
-scr_global  = st.Page("modules/scr_standard.py", title="SCR Global (Agrégation)", icon="🔗")
-cat_climat  = st.Page("modules/cat_nat_climat.py", title="Risque Climatique (Cat Nat)", icon="🌡️")
-volat_adj   = st.Page("modules/volatility_adjustment.py", title="Volatility Adjustment", icon="⚙️")
-chain_lad   = st.Page("modules/provisionnement_IARD.py", title="Chain-Ladder", icon="🔗")
-scr_taux    = st.Page("modules/scr_taux.py", title="SCR Taux (Standard)", icon="💱")
-reass_pilot = st.Page("modules/pilotage_reassu.py", title="Pilotage Réassurance", icon="🎯")
-lee_carter  = st.Page("modules/mortalite_lee_carter.py", title="Mortalité (Lee-Carter)", icon="📉")
-best_estim  = st.Page("modules/best_estimate_vie.py", title="Best Estimate Vie", icon="💰")
-risk_dash   = st.Page("modules/dashboard_risques_financiers.py", title="Tableau de Bord Risques Financiers", icon="📊")
-dora        = st.Page("modules/dora_regulation.py", title="Réglementation DORA", icon="🛡️")
-gse         = st.Page("modules/gse_economique.py", title="Générateur Scénarios Eco (GSE)", icon="🎲")
-data_qual   = st.Page("modules/data_quality_s2.py", title="Qualité des Données S2", icon="🗃️")
-lux_vie     = st.Page("modules/luxembourg_vie.py", title="Assurance Vie Luxembourg", icon="🇱🇺")
-esg_invest  = st.Page("modules/esg_investissements.py", title="ESG & Investissements", icon="🌿")
-csrd        = st.Page("modules/csrd_reporting.py", title="Reporting CSRD", icon="🌱")
-ifrs17      = st.Page("modules/ifrs17_csm.py", title="Moteur IFRS 17 (CSM)", icon="📊")
-asset_class = st.Page("modules/asset_classes_risks.py", title="Classes d'Actifs & Risques", icon="💎")
-risk_app    = st.Page("modules/risk_appetite.py", title="Appétence au Risque (RAF)", icon="🎯")
-op_risk     = st.Page("modules/operational_risks.py", title="Risques Opérationnels", icon="🛠️")
-orsa        = st.Page("modules/orsa_process.py", title="Processus ORSA", icon="🔄")
-scr_lux     = st.Page("modules/scr_luxembourg.py", title="SCR Lux (Réassurance)", icon="🤝")
-black_scholes = st.Page("modules/black_scholes.py", title="Modèle Black-Scholes", icon="📉")
-ifrs9       = st.Page("modules/ifrs9_standard.py", title="Norme IFRS 9", icon="📉")
-market_risk = st.Page("modules/market_risk_models.py", title="Modèles Risque Marché (VaR/IRC)", icon="📉")
-glm_theory  = st.Page("modules/glm_theory.py", title="Théorie GLM", icon="📈")
-alm_sim     = st.Page("modules/alm_simulator.py", title="Simulateur ALM (Fonds Euros)", icon="🏦")
-uc_select   = st.Page("modules/uc_selection.py", title="Sélection Supports UC", icon="✅")
-pricing     = st.Page("modules/pricing_glm_xgb.py", title="Tarification (GLM vs ML)", icon="🤖")
-proba_dist  = st.Page("modules/proba_distributions.py", title="Lois de Probabilités", icon="🎲")
+    st.markdown(
+        f'<div class="hero-container">'
+        f'<div class="hero-kicker">{headline}</div>'
+        f'<h1 class="hero-title">{name}</h1>'
+        f'<p class="hero-lead">{summary}</p>'
+        f'<div class="hero-contact-row">'
+        f'<span>{location}</span>'
+        f'<a class="hero-contact-link" href="{linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>'
+        f'</div>'
+        f'<div class="hero-disclaimer">{disclaimer}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
-# --- 3. NAVIGATION ---
 
-# Dictionnaire complet des pages
-pages = {
-    "Accueil & Cadre Général": [home, normes, s2_piliers, archi_s2, lux_vie],
-    "Modélisation Financière": [comparat, nelson, smith, gse, black_scholes, market_risk, glm_theory, proba_dist],
-    "Risques & Allocation de Capital": [risk_dash, asset_class, scr_global, scr_taux, scr_screen, uc_select, scr_lux],
-    "Gouvernance & Prospective": [reform_s2, orsa, risk_app, op_risk, dora, csrd, data_qual, esg_invest, cat_climat],
+def _render_timeline_tab(page_objects: dict[str, st.Page]) -> None:
+    """Affiche la frise chronologique inversée des expériences, formations et engagements."""
+    st.markdown(
+        '<div class="timeline-section-heading">Expériences Professionnelles</div>',
+        unsafe_allow_html=True,
+    )
+
+    for idx, exp in enumerate(EXPERIENCES):
+        is_current = idx == 0
+        rail_cls = "timeline-rail timeline-rail-current" if is_current else "timeline-rail"
+        dot_cls = "timeline-dot timeline-dot-current" if is_current else "timeline-dot"
+        card_cls = "timeline-card timeline-card-current" if is_current else "timeline-card"
+
+        col_rail, col_card = st.columns([1.15, 3.85], gap="large")
+
+        with col_rail:
+            metrics_html = "".join(
+                f'<span class="timeline-metric-chip">{escape(m)}</span>'
+                for m in exp["scope_metrics"]
+            )
+            st.markdown(
+                f'<div class="{rail_cls}">'
+                f'<span class="{dot_cls}"></span>'
+                f'<div class="timeline-period">{escape(exp["period"])}</div>'
+                f'<div class="timeline-company">{escape(exp["company"])}</div>'
+                f'<div class="timeline-location">{escape(exp["location"])}</div>'
+                f'<div>{metrics_html}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        with col_card:
+            mission_html = (
+                f'<p class="timeline-mission"><strong>Mission :</strong> {escape(exp["mission"])}</p>'
+                if exp["mission"]
+                else ""
+            )
+            highlights_html = "".join(
+                f"<li>{escape(item)}</li>" for item in exp["highlights"]
+            )
+            tags_html = "".join(
+                f'<span class="badge-pill">{escape(tag)}</span>' for tag in exp["tags"]
+            )
+
+            st.markdown(
+                f'<div class="{card_cls}">'
+                f'<div class="timeline-role">{escape(exp["role"])}</div>'
+                f'<p class="timeline-context">{escape(exp["context"])}</p>'
+                f'{mission_html}'
+                f'<ul class="timeline-list">{highlights_html}</ul>'
+                f'<div>{tags_html}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+            if exp["modules"]:
+                st.markdown(
+                    '<div class="modules-section-label">Simulateurs & travaux associés</div>',
+                    unsafe_allow_html=True,
+                )
+                _render_module_grid(exp["modules"], page_objects, cols=3)
+
+        if idx < len(EXPERIENCES) - 1:
+            st.markdown("<hr>", unsafe_allow_html=True)
+
+    # --- Formations & Diplômes ---
+    st.markdown(
+        '<div class="timeline-section-heading" style="margin-top: 2.2rem;">Formations & Diplômes</div>',
+        unsafe_allow_html=True,
+    )
+
+    for edu in EDUCATION:
+        col_rail, col_card = st.columns([1.15, 3.85], gap="large")
+
+        with col_rail:
+            st.markdown(
+                f'<div class="timeline-rail">'
+                f'<span class="timeline-dot"></span>'
+                f'<div class="timeline-period">{escape(edu["period"])}</div>'
+                f'<div class="timeline-company">{escape(edu["institution"])}</div>'
+                f'<div class="timeline-location">{escape(edu["location"])}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        with col_card:
+            desc_html = (
+                f'<p class="edu-desc">{escape(edu["description"])}</p>'
+                if edu["description"]
+                else ""
+            )
+            st.markdown(
+                f'<div class="edu-card">'
+                f'<div class="edu-degree">{escape(edu["degree"])}</div>'
+                f'{desc_html}'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+    # --- Compétences, Engagements & Langues ---
+    st.markdown(
+        '<div class="timeline-section-heading" style="margin-top: 2.2rem;">Compétences, Engagements & Langues</div>',
+        unsafe_allow_html=True,
+    )
+
+    col_comp, col_side = st.columns([1.8, 1.2], gap="large")
+
+    with col_comp:
+        for comp in COMPETENCIES:
+            st.markdown(
+                f'<div class="exec-card">'
+                f'<div class="exec-card-title">{escape(comp["title"])}</div>'
+                f'<p class="exec-card-text">{escape(comp["text"])}</p>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+    with col_side:
+        eng_rows = "".join(
+            f'<div class="info-list-row">'
+            f'<div class="info-list-meta">{escape(item["period"])} · {escape(item["location"])}</div>'
+            f'<div>{escape(item["role"])}</div>'
+            f'</div>'
+            for item in ENGAGEMENTS
+        )
+        st.markdown(
+            f'<div class="info-list-card">'
+            f'<div class="exec-card-title">Leadership & Engagements</div>'
+            f'{eng_rows}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        lang_rows = "".join(
+            f'<div class="info-list-row">'
+            f'<strong>{escape(item["language"])}</strong> — {escape(item["level"])}'
+            f'</div>'
+            for item in LANGUAGES
+        )
+        st.markdown(
+            f'<div class="info-list-card">'
+            f'<div class="exec-card-title">Langues</div>'
+            f'{lang_rows}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+
+def _render_index_tab(page_objects: dict[str, st.Page]) -> None:
+    """Affiche un index filtrable de l'ensemble des 29 simulateurs."""
+    col_filter, col_search = st.columns([2.2, 1.1], gap="medium")
+
+    with col_filter:
+        selected_cat = st.pills(
+            "Filtrer par domaine",
+            options=["Tous", *CATEGORIES],
+            default="Tous",
+            label_visibility="collapsed",
+        )
+        if not selected_cat:
+            selected_cat = "Tous"
+
+    with col_search:
+        query = st.text_input(
+            "Rechercher un module",
+            placeholder="Ex. ORSA, Smith-Wilson, CSRD, SCR...",
+            label_visibility="collapsed",
+        ).strip().lower()
+
+    matching_keys: list[str] = []
+    for key, meta in MODULES_REGISTRY.items():
+        if selected_cat != "Tous" and meta["category"] != selected_cat:
+            continue
+        if query:
+            contexts = get_contexts_for_module(key)
+            haystack = " ".join(
+                [
+                    meta["title"],
+                    meta["short_desc"],
+                    meta["category"],
+                    *(label for label, _, _ in contexts),
+                ]
+            ).lower()
+            if query not in haystack:
+                continue
+        matching_keys.append(key)
+
+    st.caption(f"{len(matching_keys)} module(s) affiché(s) sur {len(MODULES_REGISTRY)}")
+
+    if not matching_keys:
+        st.info("Aucun module ne correspond à votre recherche.")
+        return
+
+    cols = 3
+    for start in range(0, len(matching_keys), cols):
+        row_keys = matching_keys[start : start + cols]
+        columns = st.columns(cols, gap="medium")
+        for col, key in zip(columns, row_keys):
+            meta = MODULES_REGISTRY[key]
+            contexts = get_contexts_for_module(key)
+            origin_label = " · ".join(f"{label} ({period})" for label, period, _ in contexts)
+            with col:
+                st.markdown(
+                    f'<div class="index-card">'
+                    f'<div>'
+                    f'<div class="index-card-cat">{escape(meta["category"])}</div>'
+                    f'<div class="index-card-title">{escape(meta["title"])}</div>'
+                    f'<div class="index-card-desc">{escape(meta["short_desc"])}</div>'
+                    f'</div>'
+                    f'<div class="index-card-origin">{escape(origin_label)}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+                st.page_link(
+                    page_objects[key],
+                    label="Ouvrir le module  →",
+                    use_container_width=True,
+                )
+
+
+def show_home() -> None:
+    """Point d'entrée de la page d'accueil chronologique."""
+    _render_hero()
+    tab_timeline, tab_index = st.tabs(["Parcours chronologique", "Index des simulateurs"])
+    with tab_timeline:
+        _render_timeline_tab(PAGE_OBJECTS)
+    with tab_index:
+        _render_index_tab(PAGE_OBJECTS)
+
+
+def render_module_topbar(
+    active_key: str,
+    home_page: st.Page,
+    page_objects: dict[str, st.Page],
+) -> None:
+    """Affiche une barre de navigation sobre en haut de chaque module."""
+    meta = MODULES_REGISTRY[active_key]
+    contexts = get_contexts_for_module(active_key)
+
+    col_back, col_crumb = st.columns([1.2, 3.0], gap="medium")
+    with col_back:
+        st.page_link(home_page, label="← Retour au parcours")
+
+    with col_crumb:
+        if contexts:
+            ctx_label, ctx_period, _ = contexts[0]
+            crumb_text = (
+                f"{escape(ctx_label)} ({escape(ctx_period)}) &nbsp;·&nbsp; "
+                f"<strong>{escape(meta['title'])}</strong>"
+            )
+        else:
+            crumb_text = f"<strong>{escape(meta['title'])}</strong>"
+        st.markdown(
+            f'<div class="module-topbar-crumb">{crumb_text}</div>',
+            unsafe_allow_html=True,
+        )
+
+    siblings = get_sibling_modules(active_key)
+    if siblings:
+        with st.expander("Explorer les autres modules de cette expérience", expanded=False):
+            _render_module_grid(siblings, page_objects, cols=3)
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+
+# --- 2. DÉFINITION DES PAGES ET NAVIGATION MASQUÉE ---
+HOME_PAGE = st.Page(show_home, title="Parcours — Nicolas Rivollet", default=True)
+PAGE_OBJECTS: dict[str, st.Page] = {
+    key: st.Page(meta["path"], title=meta["title"], url_path=meta["url_path"])
+    for key, meta in MODULES_REGISTRY.items()
 }
+PAGE_TO_KEY: dict[st.Page, str] = {page: key for key, page in PAGE_OBJECTS.items()}
 
-pg = st.navigation(pages)
+pg = st.navigation([HOME_PAGE, *PAGE_OBJECTS.values()], position="hidden")
 
-# --- 4. EXÉCUTION ---
-# pg.run() s'occupe de tout : 
-# - Si home_page est sélectionnée, il exécute show_home()
-# - Si une autre page est sélectionnée, il exécute le fichier .py correspondant
+# --- 3. EXÉCUTION ---
+if pg != HOME_PAGE and pg in PAGE_TO_KEY:
+    render_module_topbar(PAGE_TO_KEY[pg], HOME_PAGE, PAGE_OBJECTS)
+
 pg.run()

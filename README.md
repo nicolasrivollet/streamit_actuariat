@@ -1,64 +1,63 @@
-# 📊 Portfolio Actuariat & Gestion des Risques
+# Portfolio Actuariat & Gestion des Risques
 
 **Auteur :** Nicolas Rivollet  
-**Stack :** Python, Streamlit, Plotly, NumPy, Pandas, SciPy, scikit-learn
+**Stack :** Python, Streamlit, Plotly, NumPy, Pandas, SciPy, scikit-learn, statsmodels
 
-## 🎯 Objectif du Projet
+## Objectif du Projet
 
-Cette application web interactive montre comment la **Data Science** et le **développement logiciel** s'appliquent aux problématiques actuarielles et de gestion des risques.
+Cette application web interactive présente le parcours professionnel de Nicolas Rivollet en **gestion des risques** et **actuariat** sous la forme d'une **frise chronologique inversée**. Chaque expérience professionnelle donne directement accès aux simulateurs quantitatifs, prudentiels et réglementaires associés.
 
-Elle sert de vitrine pour des compétences en :
-*   **Modélisation Financière :** Courbes de taux, GSE, valorisation d'options, mesures de risque de marché.
-*   **Solvabilité II :** Piliers 1, 2 et 3 (SCR, ORSA, Qualité des données).
-*   **Gestion des Risques :** Appétence au risque, risques opérationnels, allocation d'actifs.
-*   **Réglementation & ESG :** DORA, CSRD, Risque Climatique.
+Chaque module combine un rappel théorique (formules, cadre réglementaire), des paramètres ajustables et des visualisations Plotly. Les données utilisées sont simulées ou intégrées au code à vocation pédagogique et de démonstration.
 
-Chaque module combine un rappel théorique (formules, cadre réglementaire), des paramètres ajustables et des visualisations Plotly. Les données utilisées sont simulées ou intégrées au code.
+## Architecture de Navigation
 
-## 🗂 Structure de l'Application
+La barre latérale par défaut de Streamlit est désactivée (`st.navigation(..., position="hidden")`). La navigation s'effectue depuis la page d'accueil à travers deux onglets :
 
-L'application compte 4 sections, accessibles depuis le menu latéral :
+1. **Parcours chronologique :** Frise chronologique inversée des expériences professionnelles (Pro BTP, Generali Luxembourg, Generali France, premières expériences) avec liens directs (`st.page_link`) vers les modules correspondants, suivie des formations, compétences, engagements et langues.
+2. **Index des simulateurs :** Vue filtrable par domaine et recherche textuelle permettant d'accéder directement à l'un des 29 modules actifs.
 
-### 1. 🏠 Accueil & Cadre Général
-*   **Présentation :** Page d'accueil du portfolio.
-*   **Panorama des Normes Comptables :** Comparatif French GAAP / Solvabilité II / IFRS 17.
-*   **Les 3 Piliers Solvabilité II :** Vision globale de la directive.
-*   **Architecture Réglementaire :** Hiérarchie des normes (processus Lamfalussy).
-*   **Assurance Vie Luxembourg :** Triangle de sécurité, FID/FAS, gestion de fortune.
+Chaque module affiche en haut de page une barre de retour vers le parcours et un accès dépliable aux autres modules rattachés à la même expérience.
 
-### 2. 📈 Modélisation Financière
-*   **Modélisation Courbe de Taux (intro) :** Comparatif des méthodologies de construction de courbe.
-*   **Modèle Nelson-Siegel :** Calibration d'une courbe de taux.
-*   **Modèle Smith-Wilson :** Extrapolation de la courbe (UFR).
-*   **Générateur de Scénarios Économiques (GSE) :** Simulation stochastique.
-*   **Modèle Black-Scholes :** Valorisation d'options européennes et calcul des grecques.
-*   **Modèles Risque de Marché :** VaR, SVaR, IRC, CRM.
-*   **Théorie GLM :** Modèles linéaires généralisés appliqués à la tarification.
-*   **Lois de Probabilités :** Principales distributions utilisées en actuariat.
+## Modules Référencés (29 modules)
 
-### 3. 🛡️ Risques & Allocation de Capital
-*   **Tableau de Bord Risques Financiers :** Suivi de l'allocation et des risques de marché.
-*   **Classes d'Actifs & Risques :** Cartographie Rendement / Risque.
-*   **SCR Global (Agrégation) :** Agrégation des modules de risque via matrice de corrélation.
-*   **SCR Taux (Standard) :** Choc de taux (Up/Down) sur la NAV.
-*   **SCR Asset Screener :** Impact en capital d'un nouvel investissement.
-*   **Sélection Supports UC :** Critères de référencement des unités de compte.
-*   **SCR Lux (Réassurance) :** Filiale luxembourgeoise réassurée à 100 % en intra-groupe.
+### Solvabilité & Cadre Prudentiel
+*   **Les 3 Piliers Solvabilité II** (`modules/solvabilite2_piliers.py`)
+*   **Architecture Réglementaire S2** (`modules/s2_architecture.py`)
+*   **Réforme Solvabilité II** (`modules/reforme_s2.py`)
+*   **Panorama des Normes Comptables** (`modules/normes_intro.py`)
+*   **Assurance Vie Luxembourg** (`modules/luxembourg_vie.py`)
 
-### 4. ⚖️ Gouvernance & Prospective
-*   **Réforme Solvabilité II :** Impacts de la revue 2020.
-*   **Processus ORSA :** Simulation de trajectoires de solvabilité.
-*   **Appétence au Risque (RAF) :** Cockpit des indicateurs clés (KRI).
-*   **Risques Opérationnels :** Cartographie et auto-évaluation (RCSA).
-*   **Réglementation DORA :** Résilience opérationnelle numérique.
-*   **Reporting CSRD :** Reporting extra-financier et double matérialité.
-*   **Qualité des Données S2 :** Gouvernance et critères d'exhaustivité, d'exactitude et de pertinence.
-*   **ESG & Investissements :** Stratégies durables et simulation d'impact.
-*   **Risque Climatique (Cat Nat) :** Cartographie des impacts.
+### Risques Financiers, Capital & ALM
+*   **Simulateur ALM (Fonds Euros)** (`modules/alm_simulator.py`)
+*   **Tableau de Bord Risques Financiers** (`modules/dashboard_risques_financiers.py`)
+*   **Classes d'Actifs & Risques** (`modules/asset_classes_risks.py`)
+*   **SCR Global (Agrégation)** (`modules/scr_standard.py`)
+*   **SCR Taux (Formule Standard)** (`modules/scr_taux.py`)
+*   **SCR Asset Screener** (`modules/scr_screener.py`)
+*   **SCR Luxembourg (Réassurance)** (`modules/scr_luxembourg.py`)
+*   **Sélection Supports UC** (`modules/uc_selection.py`)
 
-### 🚧 Modules non référencés dans le menu
+### Gouvernance, Conformité & Durabilité
+*   **Processus ORSA** (`modules/orsa_process.py`)
+*   **Appétence au Risque (RAF)** (`modules/risk_appetite.py`)
+*   **Risques Opérationnels** (`modules/operational_risks.py`)
+*   **Qualité des Données S2** (`modules/data_quality_s2.py`)
+*   **Réglementation DORA** (`modules/dora_regulation.py`)
+*   **Reporting CSRD** (`modules/csrd_reporting.py`)
+*   **ESG & Investissements** (`modules/esg_investissements.py`)
+*   **Risque Climatique (Cat Nat)** (`modules/cat_nat_climat.py`)
 
-Les modules suivants sont présents dans le dossier `modules/` mais ne figurent pas dans la navigation :
+### Modélisation Quantitative & Actuarielle
+*   **Courbe de Taux (Comparatif)** (`modules/comparatif_modeles.py`)
+*   **Modèle Nelson-Siegel** (`modules/courbe_taux.py`)
+*   **Modèle Smith-Wilson** (`modules/smith_wilson.py`)
+*   **Générateur de Scénarios Éco (GSE)** (`modules/gse_economique.py`)
+*   **Modèle Black-Scholes** (`modules/black_scholes.py`)
+*   **Risque de Marché (VaR / IRC)** (`modules/market_risk_models.py`)
+*   **Théorie GLM** (`modules/glm_theory.py`)
+*   **Lois de Probabilités** (`modules/proba_distributions.py`)
+
+### Modules non référencés dans le parcours
 
 | Fichier | Sujet |
 |---|---|
@@ -69,23 +68,26 @@ Les modules suivants sont présents dans le dossier `modules/` mais ne figurent 
 | `provisionnement_IARD.py` | Provisionnement Non-Vie : Chain-Ladder et IBNR |
 | `pilotage_reassu.py` | Pilotage Réassurance : optimisation d'une structure XL |
 | `volatility_adjustment.py` | Volatility Adjustment : impact sur le bilan |
-| `alm_simulator.py` | Simulateur ALM : projection d'un fonds euros et participation aux bénéfices |
 | `pricing_glm_xgb.py` | Tarification Non-Vie : GLM vs Machine Learning |
 | `bale3_regulation.py` | Bâle III : réglementation prudentielle bancaire |
 
-## 📁 Organisation du Code
+## Organisation du Code
 
 ```
 .
-├── Accueil.py          # Point d'entrée : page d'accueil et navigation (st.navigation)
-├── modules/            # Une page Streamlit autonome par fichier
-├── requirements.txt    # Dépendances (versions figées)
-└── .devcontainer/      # Configuration GitHub Codespaces / Dev Containers
+├── Accueil.py            # Point d'entrée : hero, frise chronologique, index et navigation masquée
+├── data/
+│   └── career_data.py    # Source unique de vérité : profil, expériences, formations et liens modules
+├── modules/
+│   ├── ui_theme.py       # Charte graphique institutionnelle et styles de la frise chronologique
+│   └── *.py              # Simulateurs Streamlit autonomes
+├── requirements.txt      # Dépendances (versions figées)
+└── .devcontainer/        # Configuration GitHub Codespaces / Dev Containers
 ```
 
-Pour ajouter une page : créer un fichier dans `modules/`, déclarer un `st.Page` dans `Accueil.py`, puis l'ajouter à la section voulue du dictionnaire `pages`.
+Pour ajouter ou rattacher un module : déclarer le module dans `MODULES_REGISTRY` (`data/career_data.py`), puis ajouter sa clé dans la liste `modules` de l'expérience souhaitée.
 
-## 🚀 Installation et Lancement
+## Installation et Lancement
 
 ### Pré-requis
 *   Python 3.11 ou supérieur
@@ -101,15 +103,6 @@ streamlit run Accueil.py
 ```
 
 L'application est ensuite accessible sur http://localhost:8501.
-
-## 🛠 Bibliothèques Principales
-
-*   `streamlit` : Framework d'interface web et navigation multi-pages.
-*   `plotly` : Visualisations interactives.
-*   `numpy` / `pandas` : Calcul matriciel et manipulation de données.
-*   `scipy` : Optimisation (calibration Nelson-Siegel) et lois statistiques.
-*   `smithwilson` : Moteur d'extrapolation des taux.
-*   `scikit-learn` / `statsmodels` : GLM et modèles de Machine Learning pour la tarification.
 
 ---
 *Ce projet a été développé dans un but pédagogique et de démonstration professionnelle.*
